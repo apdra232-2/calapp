@@ -7,7 +7,7 @@
    - Anthropic API calls       → Network-only (always live)
    ================================================================ */
 
-const CACHE_NAME = 'calscan-v9';
+const CACHE_NAME = 'calscan-v10';
 
 // Files to pre-cache on install (the app shell)
 const PRECACHE_URLS = [

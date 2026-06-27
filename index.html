@@ -223,22 +223,49 @@
       margin: 0 auto 18px;
     }
 
-    /* "Add to log" button inside results panel */
-    #btn-add-log {
-      width: 100%; padding: 13px;
-      background: var(--green-deep); color: var(--white);
-      border: none; border-radius: 12px;
-      font-family: var(--font-display); font-size: 0.95rem;
-      font-weight: 600; cursor: pointer;
-      margin-top: 14px; transition: background 0.2s;
+    /* Results panel action buttons */
+    .results-actions {
       display: none; /* shown only after a successful parse */
+      margin-top: 14px;
+      gap: 10px;
+    }
+    .results-actions.visible {
+      display: flex;
+    }
+    #btn-add-log {
+      flex: 1;
+      padding: 13px;
+      background: var(--green-deep);
+      color: var(--white);
+      border: none;
+      border-radius: 12px;
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
     }
     #btn-add-log:active { background: var(--green-mid); }
-    #btn-add-log.visible { display: block; }
     /* "Added ✓" confirmation state */
     #btn-add-log.added {
       background: var(--green-mid);
       pointer-events: none;
+    }
+    #btn-retake {
+      padding: 13px 20px;
+      background: var(--cream-dark);
+      color: var(--slate);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    #btn-retake:active {
+      background: #E0DBD0;
     }
 
     /* ── Shared result styles (used in scan results + log) ──────── */
@@ -889,8 +916,11 @@
     <div id="results-panel">
       <div class="handle"></div>
       <div id="results-content"></div>
-      <!-- Button to save this scan to the daily log -->
-      <button id="btn-add-log">＋ Add to today's log</button>
+      <!-- Action buttons: save or retake -->
+      <div class="results-actions" id="results-actions">
+        <button id="btn-retake">🔄 Retake</button>
+        <button id="btn-add-log">＋ Add to log</button>
+      </div>
     </div>
 
   </div><!-- #scan-view -->
@@ -1566,7 +1596,8 @@ function resetToLive() {
   ctrlSpacer.style.display = 'block';
   resultsPanel.classList.remove('open');
   scanRing.classList.remove('active');
-  btnAddLog.classList.remove('visible', 'added');
+  document.getElementById('results-actions').classList.remove('visible');
+  btnAddLog.classList.remove('added');
   pendingEntry  = null;
   isPreview     = false;
   isAnalysing   = false;
@@ -1841,10 +1872,14 @@ function renderResults(text, tokens) {
       items,
       total: total ?? items.reduce((s, i) => s + i.kcal, 0)
     };
-    // Show the "Add to log" button
-    btnAddLog.textContent = `＋ Add to today's log  (${pendingEntry.total} kcal)`;
-    btnAddLog.classList.add('visible');
+    // Show the action buttons
+    const actionsDiv = document.getElementById('results-actions');
+    actionsDiv.classList.add('visible');
+    btnAddLog.textContent = `＋ Add to log  (${pendingEntry.total} kcal)`;
     btnAddLog.classList.remove('added');
+  } else {
+    // Hide action buttons if no parseable data
+    document.getElementById('results-actions').classList.remove('visible');
   }
 }
 
@@ -2109,6 +2144,11 @@ btnCapture.addEventListener('click', async () => {
 /** Save scan to log. */
 btnAddLog.addEventListener('click', () => {
   saveMealEntry();
+});
+
+/** Retake photo without saving. */
+document.getElementById('btn-retake').addEventListener('click', () => {
+  resetToLive();
 });
 
 /** Clear / retake. */
